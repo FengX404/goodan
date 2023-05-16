@@ -22,6 +22,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   bool _isDarkMode = false;
   List<ListItem> _items = [];
+  int _uncheckedCount = 0;
 
   // 白天主题
   final ThemeData _lightTheme = ThemeData(
@@ -48,6 +49,7 @@ class _MyAppState extends State<MyApp> {
         ListItem('拖鞋', false, 4),
         ListItem('洗发水', false, 5),
       ];
+      _uncheckedCount = _items.length;
     });
   }
 
@@ -110,7 +112,13 @@ class _MyAppState extends State<MyApp> {
         itemBuilder: (BuildContext context, int index) {
           ListItem item = _items[index];
           return CheckboxListTile(
-            title: Text(item.text),
+            title: Text(
+              item.text,
+              style: TextStyle(
+                color: item.checked ? Colors.grey : null,
+                decoration: item.checked ? TextDecoration.lineThrough : null,
+              ),
+            ),
             value: item.checked,
             onChanged: (bool? value) {
               setState(() {
@@ -120,20 +128,22 @@ class _MyAppState extends State<MyApp> {
                     // 选中复选框时，将元素移到列表末尾
                     _items.removeAt(index);
                     _items.add(item);
+                    _uncheckedCount--;
                   } else {
-                    // 取消选中复选框时，将元素恢复到原来的位置
-                    int oldIndex = _items.indexWhere((i) => i.order == item.order);
                     _items.removeAt(index);
-                    _items.insert(oldIndex, item);
+                    int newIndex = item.order-1 > _uncheckedCount ? _uncheckedCount : item.order -1;
+                    _items.insert(newIndex, item);
+                    _uncheckedCount++;
                   }
-                  for (int i = 0; i < _items.length; i++) {
-                    _items[i].order = i + 1;
+                  if(_uncheckedCount == _items.length) {
+                    reset();
                   }
                 }
               });
             },
           );
         },
+
       ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
@@ -173,14 +183,8 @@ class _MyAppState extends State<MyApp> {
               _items.add(ListItem(newItem, false, _items.length + 1));
             });
           }
-        },
+        }
       ),
-      persistentFooterButtons: [
-        TextButton(
-          onPressed: reset,
-          child: const Text('重置'),
-        ),
-      ],
       backgroundColor: _isDarkMode
           ? _darkTheme.scaffoldBackgroundColor
           : _lightTheme.scaffoldBackgroundColor,
