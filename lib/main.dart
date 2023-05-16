@@ -151,27 +151,27 @@ class _MyAppState extends State<MyApp> {
           final String? newItem = await showModalBottomSheet<String>(
               context: context,
               builder: (BuildContext context) {
-                TextEditingController _textEditingController =
+                TextEditingController textEditingController =
                     TextEditingController();
                 return Container(
-                  padding: EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(16.0),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       TextField(
-                        controller: _textEditingController,
+                        controller: textEditingController,
                         keyboardType: TextInputType.text, // 设置键盘类型为文本
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           hintText: '请输入清单项',
                         ),
                       ),
-                      SizedBox(height: 16.0),
+                      const SizedBox(height: 16.0),
                       ElevatedButton(
-                        child: Text('确认'),
+                        child: const Text('确认'),
                         onPressed: () {
                           Navigator.of(context)
-                              .pop(_textEditingController.text);
+                              .pop(textEditingController.text);
                         },
                       ),
                     ],
