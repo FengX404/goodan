@@ -1,0 +1,15 @@
+{
+  "enable-mirrors": true,
+  "mirrors": [
+    {
+      "name": "aliyun",
+      "url": "https://mirrors.aliyun.com/dart/pub/",
+      "disabled": false
+    },
+    {
+      "name": "tencent",
+      "url": "https://mirrors.cloud.tencent.com/dart-pub/",
+      "disabled": false
+    }
+  ]
+}
