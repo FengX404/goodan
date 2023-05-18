@@ -6,7 +6,7 @@ class ListItemWidget extends StatelessWidget {
   final bool value;
   final Function(bool?) onChanged;
 
-  const ListItemWidget({
+  const ListItemWidget({super.key,
     required this.item,
     required this.value,
     required this.onChanged,

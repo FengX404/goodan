@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:jian_qing_dan/models/list_item.dart';
 import 'package:jian_qing_dan/widgets/list_item_widget.dart';
+import 'package:jian_qing_dan/routes/pop_route.dart';
+import 'package:jian_qing_dan/widgets/input_bottom_widget.dart';
 
 void main() => runApp(const MaterialApp(
   home: MyApp(),
@@ -14,9 +16,10 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  bool _isDarkMode = false;
+  // bool _isDarkMode = false;
   List<ListItem> _items = [];
   int _uncheckedCount = 0;
+  bool _isFloatButtonVisible = true;
 
   // 白天主题
   final ThemeData _lightTheme = ThemeData(
@@ -53,7 +56,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('简清单'),
+        title: const Text('简清单'),
         centerTitle: true,
         actions: [
           Builder(
@@ -132,12 +135,35 @@ class _MyAppState extends State<MyApp> {
         },
 
       ),
-      floatingActionButton: FloatingActionButton(
-          child: const Icon(Icons.add),
-          onPressed: () async {
-
-          }
-      ),
+      floatingActionButton: Stack(
+        children: [
+          AnimatedOpacity(
+            opacity: _isFloatButtonVisible ? 1.0: 0.0,
+            duration: const Duration(milliseconds: 300),
+            child: FloatingActionButton(
+                child: const Icon(Icons.add),
+                onPressed: () async {
+                  setState(() {
+                    _isFloatButtonVisible = false;
+                  });
+                  Navigator.push(context,
+                      PopRoute(
+                          child: InputBottomWidget(
+                            onEditingCompleteText: (text){
+                              setState(() {
+                                _items.insert(_uncheckedCount, ListItem(text, false, _items.length+1));
+                                _uncheckedCount++;
+                                _isFloatButtonVisible = true;
+                              });
+                            },
+                          )
+                      )
+                  );
+                }
+            ),
+          )
+        ],
+      )
       // backgroundColor: _isDarkMode
       //     ? _darkTheme.scaffoldBackgroundColor
       //     : _lightTheme.scaffoldBackgroundColor,
