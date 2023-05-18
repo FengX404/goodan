@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:jian_qing_dan/models/list_item.dart';
+import 'package:jian_qing_dan/widgets/list_item_widget.dart';
 
 void main() => runApp(const MaterialApp(
-      home: MyApp(),
-    ));
-
-class ListItem {
-  String text;
-  bool checked;
-  int order;
-
-  ListItem(this.text, this.checked, this.order);
-}
+  home: MyApp(),
+));
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -26,12 +20,14 @@ class _MyAppState extends State<MyApp> {
 
   // 白天主题
   final ThemeData _lightTheme = ThemeData(
-    brightness: Brightness.light,
+      brightness: Brightness.light,
+      primaryColor: Colors.blue
   );
 
   // 夜间主题
   final ThemeData _darkTheme = ThemeData(
     brightness: Brightness.dark,
+    primaryColor: Colors.indigo,
   );
 
   @override
@@ -66,12 +62,9 @@ class _MyAppState extends State<MyApp> {
                 padding: EdgeInsets.only(
                     right: MediaQuery.of(context).size.width * 0.01),
                 child: IconButton(
-                  icon: Icon(
-                      _isDarkMode ? Icons.wb_sunny : Icons.nightlight_round),
+                  icon: const Icon(Icons.restore),
                   onPressed: () {
-                    setState(() {
-                      _isDarkMode = !_isDarkMode;
-                    });
+                    reset();
                   },
                 ),
               );
@@ -111,14 +104,8 @@ class _MyAppState extends State<MyApp> {
         itemCount: _items.length,
         itemBuilder: (BuildContext context, int index) {
           ListItem item = _items[index];
-          return CheckboxListTile(
-            title: Text(
-              item.text,
-              style: TextStyle(
-                color: item.checked ? Colors.grey : null,
-                decoration: item.checked ? TextDecoration.lineThrough : null,
-              ),
-            ),
+          return ListItemWidget(
+            item: item,
             value: item.checked,
             onChanged: (bool? value) {
               setState(() {
@@ -146,48 +133,14 @@ class _MyAppState extends State<MyApp> {
 
       ),
       floatingActionButton: FloatingActionButton(
-        child: const Icon(Icons.add),
-        onPressed: () async {
-          final String? newItem = await showModalBottomSheet<String>(
-              context: context,
-              builder: (BuildContext context) {
-                TextEditingController textEditingController =
-                    TextEditingController();
-                return Container(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      TextField(
-                        controller: textEditingController,
-                        keyboardType: TextInputType.text, // 设置键盘类型为文本
-                        decoration: const InputDecoration(
-                          hintText: '请输入清单项',
-                        ),
-                      ),
-                      const SizedBox(height: 16.0),
-                      ElevatedButton(
-                        child: const Text('确认'),
-                        onPressed: () {
-                          Navigator.of(context)
-                              .pop(textEditingController.text);
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              });
-          if (newItem != null && newItem.isNotEmpty) {
-            setState(() {
-              _items.add(ListItem(newItem, false, _items.length + 1));
-            });
+          child: const Icon(Icons.add),
+          onPressed: () async {
+
           }
-        }
       ),
-      backgroundColor: _isDarkMode
-          ? _darkTheme.scaffoldBackgroundColor
-          : _lightTheme.scaffoldBackgroundColor,
+      // backgroundColor: _isDarkMode
+      //     ? _darkTheme.scaffoldBackgroundColor
+      //     : _lightTheme.scaffoldBackgroundColor,
     );
   }
 }
