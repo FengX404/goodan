@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 class InputBottomWidget extends StatelessWidget {
-
   final ValueChanged onEditingCompleteText;
   final TextEditingController controller = TextEditingController();
 
@@ -15,57 +14,45 @@ class InputBottomWidget extends StatelessWidget {
         children: <Widget>[
           Expanded(
               child: GestureDetector(
-                child: Container(
-                  color: Colors.transparent,
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                },
-              )
-          ),
+            child: Container(
+              color: Colors.transparent,
+            ),
+            onTap: () {
+              Navigator.pop(context);
+            },
+          )),
           Container(
               color: const Color(0xFFF4F4F4),
-              padding: EdgeInsets.only(left: 16,top: 8,bottom: 8,right: 16),
-              child:  Container(
-                decoration: const BoxDecoration(
-                    color: Colors.white
-                ),
-
+              padding:
+                  const EdgeInsets.only(left: 8, top: 4, bottom: 4, right: 8),
+              child: Container(
+                decoration: const BoxDecoration(color: Colors.white),
                 child: TextField(
                   controller: controller,
                   autofocus: true,
-                  style: const TextStyle(
-                      fontSize: 14
-                  ),
+                  style: const TextStyle(fontSize: 16),
                   //设置键盘按钮为发送
                   textInputAction: TextInputAction.send,
                   keyboardType: TextInputType.multiline,
-                  onEditingComplete: (){
+                  onEditingComplete: () {
                     //点击发送调用
                     print('onEditingComplete');
                     onEditingCompleteText(controller.text);
                     Navigator.pop(context);
-
                   },
                   decoration: const InputDecoration(
-                    hintText: '请输入评论的内容',
+                    hintText: '请输入清单内容',
                     isDense: true,
-                    contentPadding: EdgeInsets.only(left: 10,top: 5,bottom: 5,right: 10),
+                    contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                     border: OutlineInputBorder(
-                      gapPadding: 0,
-                      borderSide: BorderSide(
-                        width: 0,
-                        style: BorderStyle.none,
-                      ),
+                      borderSide: BorderSide.none,
                     ),
-
                   ),
-
                   minLines: 1,
                   maxLines: 5,
+                  textAlignVertical: TextAlignVertical.center,
                 ),
-              )
-          )
+              ))
         ],
       ),
     );
