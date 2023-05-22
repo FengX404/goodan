@@ -150,9 +150,9 @@ class _MyAppState extends State<MyApp> {
                       _items.removeAt(index);
                       _items.add(item);
                       _uncheckedCount--;
-                      // var sublist = _items.sublist(_uncheckedCount, -1);
-                      // sublist.sort((a, b) => a.order.compareTo(b.order));
-                      // _items.setRange(_uncheckedCount, -1, sublist);
+                      var sublist = _items.sublist(_uncheckedCount);
+                      sublist.sort((a, b) => a.order.compareTo(b.order));
+                      _items.setRange(_uncheckedCount, _items.length, sublist);
                     } else {
                       _items.removeAt(index);
                       int newIndex = item.order - 1 > _uncheckedCount
@@ -160,9 +160,9 @@ class _MyAppState extends State<MyApp> {
                           : item.order - 1;
                       _items.insert(newIndex, item);
                       _uncheckedCount++;
-                    //   var sublist = _items.sublist(0, _uncheckedCount);
-                    //   sublist.sort((a, b) => a.order.compareTo(b.order));
-                    //   _items.setRange(0, _uncheckedCount, sublist);
+                      var sublist = _items.sublist(0, _uncheckedCount);
+                      sublist.sort((a, b) => a.order.compareTo(b.order));
+                      _items.setRange(0, _uncheckedCount, sublist);
                     }
                     if (_uncheckedCount == _items.length) {
                       reset();
