@@ -83,6 +83,10 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
+  void sort() {
+
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -134,11 +138,12 @@ class _MyAppState extends State<MyApp> {
             ],
           ),
         ),
-        body: ListView.builder(
+        body: ReorderableListView.builder(
           itemCount: _items.length,
           itemBuilder: (BuildContext context, int index) {
             ListItem item = _items[index];
             return ListItemWidget(
+              key: ValueKey(item), // 为每个列表项提供一个唯一的 key
               item: item,
               value: item.checked,
               onChanged: (bool? value) {
@@ -171,7 +176,24 @@ class _MyAppState extends State<MyApp> {
                   }
                 });
               },
+
             );
+          },
+          onReorder: (int oldIndex, int newIndex) {
+            setState(() {
+              if (newIndex > oldIndex) {
+                newIndex -= 1;
+              }
+              ListItem item = _items.removeAt(oldIndex);
+              _items.insert(newIndex, item);
+
+              // 更新元素的顺序
+              for (int i = 0; i < _items.length; i++) {
+                _items[i].order = i;
+              }
+
+              _saveItems();
+            });
           },
         ),
         floatingActionButton: AnimatedContainer(
