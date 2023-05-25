@@ -6,9 +6,11 @@ import 'package:jian_qing_dan/widgets/list_item_widget.dart';
 import 'package:jian_qing_dan/routes/pop_route.dart';
 import 'package:jian_qing_dan/widgets/input_bottom_widget.dart';
 import "package:shared_preferences/shared_preferences.dart";
+import 'themes.dart';
 
-void main() => runApp(const MaterialApp(
-      home: MyApp(),
+void main() => runApp(MaterialApp(
+      theme: lightTheme,
+      home: const MyApp(),
     ));
 
 class MyApp extends StatefulWidget {
@@ -23,16 +25,6 @@ class _MyAppState extends State<MyApp> {
   List<ListItem> _items = [];
   int _uncheckedCount = 0;
   bool _isFloatButtonVisible = true;
-
-  // 白天主题
-  final ThemeData _lightTheme =
-      ThemeData(brightness: Brightness.light, primaryColor: Colors.blue);
-
-  // 夜间主题
-  final ThemeData _darkTheme = ThemeData(
-    brightness: Brightness.dark,
-    primaryColor: Colors.indigo,
-  );
 
   @override
   void initState() {
@@ -49,12 +41,14 @@ class _MyAppState extends State<MyApp> {
         _items = List<ListItem>.from(
           itemsMap.map((item) => ListItem.fromJson(item)),
         );
-        _uncheckedCount = _items.where((element) => !element.checked).fold(0, (sum, element) => sum + 1);
+        _uncheckedCount = _items
+            .where((element) => !element.checked)
+            .fold(0, (sum, element) => sum + 1);
       });
     } else {
       setState(() {
         _items = [
-          ListItem('1',false, 1),
+          ListItem('1', false, 1),
           ListItem('2', false, 2),
           ListItem('3', false, 3),
           ListItem('4', false, 4),
@@ -71,11 +65,10 @@ class _MyAppState extends State<MyApp> {
     await prefs.setString('items', itemsJson);
   }
 
-
   void reset() {
     setState(() {
       for (var item in _items) {
-        item.checked =false;
+        item.checked = false;
       }
       _items.sort((a, b) => a.order.compareTo(b.order));
       _uncheckedCount = _items.length;
@@ -83,9 +76,7 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  void sort() {
-
-  }
+  void sort() {}
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +107,7 @@ class _MyAppState extends State<MyApp> {
             children: <Widget>[
               const DrawerHeader(
                 decoration: BoxDecoration(
-                  color: Colors.blue,
+                  color: bambooGreen,
                 ),
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -176,7 +167,6 @@ class _MyAppState extends State<MyApp> {
                   }
                 });
               },
-
             );
           },
           onReorder: (int oldIndex, int newIndex) {
