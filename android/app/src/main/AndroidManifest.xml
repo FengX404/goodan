@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="ffj.go.jian_qing_dan">
    <application
-        android:label="jian_qing_dan"
+        android:label="简清单"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

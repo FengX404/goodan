@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Created with Vectornator (http://vectornator.io/) -->
+<svg height="100%" stroke-miterlimit="10" style="fill-rule:nonzero;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;" version="1.1" viewBox="0 0 1024 1024" width="100%" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:vectornator="http://vectornator.io" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs/>
+<path d="M0 0L1024 0L1024 1024L0 1024L0 0Z" fill="#1ba582" fill-rule="nonzero" opacity="1" stroke="none"/>
+<g id="图层-1" vectornator:layerName="图层 1">
+<g opacity="1">
+<path d="M855.317 480.606L855.317 512.191C855.23 664.235 755.147 798.112 609.343 841.222C463.539 884.332 306.746 826.405 223.992 698.855C141.237 571.304 152.235 404.515 251.022 288.935C349.808 173.356 512.849 136.519 651.731 198.401" fill="none" opacity="1" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="56" vectornator:layerName="path"/>
+<path d="M855.317 237.539L512.001 581.198L409.006 478.203" fill="none" opacity="1" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="56" vectornator:layerName="polyline"/>
+</g>
+</g>
+</svg>

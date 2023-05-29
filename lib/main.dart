@@ -154,6 +154,9 @@ class _MyAppState extends State<MyApp> {
                       int newIndex = item.order - 1 > _uncheckedCount
                           ? _uncheckedCount
                           : item.order - 1;
+                      if (newIndex < 0) {
+                        newIndex = 0;
+                      }
                       _items.insert(newIndex, item);
                       _uncheckedCount++;
                       var sublist = _items.sublist(0, _uncheckedCount);
@@ -179,7 +182,7 @@ class _MyAppState extends State<MyApp> {
 
               // 更新元素的顺序
               for (int i = 0; i < _items.length; i++) {
-                _items[i].order = i;
+                _items[i].order = i + 1;
               }
 
               _saveItems();
