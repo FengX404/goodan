@@ -114,9 +114,9 @@ class _MyAppState extends State<MyApp> {
                   child: Text(
                     '简清单',
                     style: TextStyle(
-                      fontFamily: 'Pacific',
-                      fontSize: 36.0,
-                    ),
+                        fontFamily: 'Pacific',
+                        fontSize: 36.0,
+                        color: Colors.white),
                   ),
                 ),
               ),
@@ -129,66 +129,69 @@ class _MyAppState extends State<MyApp> {
             ],
           ),
         ),
-        body: ReorderableListView.builder(
-          itemCount: _items.length,
-          itemBuilder: (BuildContext context, int index) {
-            ListItem item = _items[index];
-            return ListItemWidget(
-              key: ValueKey(item), // 为每个列表项提供一个唯一的 key
-              item: item,
-              value: item.checked,
-              onChanged: (bool? value) {
-                setState(() {
-                  if (value != null) {
-                    item.checked = value;
-                    if (value) {
-                      // 选中复选框时，将元素移到列表末尾
-                      _items.removeAt(index);
-                      _items.add(item);
-                      _uncheckedCount--;
-                      var sublist = _items.sublist(_uncheckedCount);
-                      sublist.sort((a, b) => a.order.compareTo(b.order));
-                      _items.setRange(_uncheckedCount, _items.length, sublist);
-                    } else {
-                      _items.removeAt(index);
-                      int newIndex = item.order - 1 > _uncheckedCount
-                          ? _uncheckedCount
-                          : item.order - 1;
-                      if (newIndex < 0) {
-                        newIndex = 0;
+        body: Padding(
+            padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.01),
+            child: ReorderableListView.builder(
+              itemCount: _items.length,
+              itemBuilder: (BuildContext context, int index) {
+                ListItem item = _items[index];
+                return ListItemWidget(
+                  key: ValueKey(item), // 为每个列表项提供一个唯一的 key
+                  item: item,
+                  value: item.checked,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      if (value != null) {
+                        item.checked = value;
+                        if (value) {
+                          // 选中复选框时，将元素移到列表末尾
+                          _items.removeAt(index);
+                          _items.add(item);
+                          _uncheckedCount--;
+                          var sublist = _items.sublist(_uncheckedCount);
+                          sublist.sort((a, b) => a.order.compareTo(b.order));
+                          _items.setRange(
+                              _uncheckedCount, _items.length, sublist);
+                        } else {
+                          _items.removeAt(index);
+                          int newIndex = item.order - 1 > _uncheckedCount
+                              ? _uncheckedCount
+                              : item.order - 1;
+                          if (newIndex < 0) {
+                            newIndex = 0;
+                          }
+                          _items.insert(newIndex, item);
+                          _uncheckedCount++;
+                          var sublist = _items.sublist(0, _uncheckedCount);
+                          sublist.sort((a, b) => a.order.compareTo(b.order));
+                          _items.setRange(0, _uncheckedCount, sublist);
+                        }
+                        if (_uncheckedCount == _items.length) {
+                          reset();
+                        }
+                        _saveItems();
                       }
-                      _items.insert(newIndex, item);
-                      _uncheckedCount++;
-                      var sublist = _items.sublist(0, _uncheckedCount);
-                      sublist.sort((a, b) => a.order.compareTo(b.order));
-                      _items.setRange(0, _uncheckedCount, sublist);
-                    }
-                    if (_uncheckedCount == _items.length) {
-                      reset();
-                    }
-                    _saveItems();
+                    });
+                  },
+                );
+              },
+              onReorder: (int oldIndex, int newIndex) {
+                setState(() {
+                  if (newIndex > oldIndex) {
+                    newIndex -= 1;
                   }
+                  ListItem item = _items.removeAt(oldIndex);
+                  _items.insert(newIndex, item);
+
+                  // 更新元素的顺序
+                  for (int i = 0; i < _items.length; i++) {
+                    _items[i].order = i + 1;
+                  }
+
+                  _saveItems();
                 });
               },
-            );
-          },
-          onReorder: (int oldIndex, int newIndex) {
-            setState(() {
-              if (newIndex > oldIndex) {
-                newIndex -= 1;
-              }
-              ListItem item = _items.removeAt(oldIndex);
-              _items.insert(newIndex, item);
-
-              // 更新元素的顺序
-              for (int i = 0; i < _items.length; i++) {
-                _items[i].order = i + 1;
-              }
-
-              _saveItems();
-            });
-          },
-        ),
+            )),
         floatingActionButton: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.fastOutSlowIn,
