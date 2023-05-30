@@ -130,7 +130,7 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
         body: Padding(
-            padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.01),
+            padding: EdgeInsets.only(right: MediaQuery.of(context).size.width * 0),
             child: ReorderableListView.builder(
               itemCount: _items.length,
               itemBuilder: (BuildContext context, int index) {

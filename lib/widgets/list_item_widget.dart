@@ -27,6 +27,7 @@ class ListItemWidget extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       activeColor: bambooGreen,
+      controlAffinity: ListTileControlAffinity.leading,
     );
   }
 }
