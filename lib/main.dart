@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:jian_qing_dan/models/list_item.dart';
 import 'package:jian_qing_dan/widgets/list_item_widget.dart';
 import 'package:jian_qing_dan/routes/pop_route.dart';
@@ -48,11 +49,26 @@ class _MyAppState extends State<MyApp> {
     } else {
       setState(() {
         _items = [
-          ListItem('1', false, 1),
-          ListItem('2', false, 2),
-          ListItem('3', false, 3),
-          ListItem('4', false, 4),
-          ListItem('5', false, 5),
+          ListItem('手机充电器', false, 1),
+          ListItem('充电宝', false, 2),
+          ListItem('电脑适配器', false, 3),
+          ListItem('电脑', false, 4),
+          ListItem('扩展坞', false, 5),
+          ListItem('无线鼠标', false,  6),
+          ListItem('蓝牙耳机', false, 7),
+          ListItem('剃须刀', false, 8),
+          ListItem('肥皂', false, 9),
+          ListItem('牙膏', false, 10),
+          ListItem('牙刷', false, 11),
+          ListItem('洗面奶', false, 12),
+          ListItem('换洗衣物', false, 13),
+          ListItem('睡衣', false, 14),
+          ListItem('袜子', false, 15),
+          ListItem('水杯', false, 16),
+          ListItem('消毒湿巾', false, 17),
+          ListItem('雨伞', false, 18),
+          ListItem('口罩', false, 19),
+          ListItem('过敏药', false, 20),
         ];
         _uncheckedCount = _items.length;
       });
@@ -101,42 +117,47 @@ class _MyAppState extends State<MyApp> {
             ),
           ],
         ),
-        drawer: Drawer(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: <Widget>[
-              const DrawerHeader(
-                decoration: BoxDecoration(
-                  color: bambooGreen,
-                ),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '简清单',
-                    style: TextStyle(
-                        fontFamily: 'Pacific',
-                        fontSize: 36.0,
-                        color: Colors.white),
-                  ),
-                ),
-              ),
-              ListTile(
-                title: const Text('反馈和建议：_jianmiao'),
-                onTap: () {
-                  // Handle item 1 press
-                },
-              )
-            ],
-          ),
-        ),
+        // drawer: Drawer(
+        //   child: ListView(
+        //     padding: EdgeInsets.zero,
+        //     children: <Widget>[
+        //       const DrawerHeader(
+        //         decoration: BoxDecoration(
+        //           color: bambooGreen,
+        //         ),
+        //         child: Align(
+        //           alignment: Alignment.centerLeft,
+        //           child: Text(
+        //             '简清单',
+        //             style: TextStyle(
+        //                 fontFamily: 'Pacific',
+        //                 fontSize: 36.0,
+        //                 color: Colors.white),
+        //           ),
+        //         ),
+        //       ),
+        //       ListTile(
+        //         title: const Text('公众号：简喵科技'),
+        //         onTap: () {
+        //           // 将文本复制到剪贴板中
+        //           Clipboard.setData(const ClipboardData(text: '简喵科技'));
+        //
+        //
+        //         },
+        //       )
+        //     ],
+        //   ),
+        // ),
         body: Padding(
-            padding: EdgeInsets.only(right: MediaQuery.of(context).size.width * 0),
+            padding:
+                EdgeInsets.only(right: MediaQuery.of(context).size.width * 0),
             child: ReorderableListView.builder(
               itemCount: _items.length,
               itemBuilder: (BuildContext context, int index) {
                 ListItem item = _items[index];
                 return ListItemWidget(
-                  key: ValueKey(item), // 为每个列表项提供一个唯一的 key
+                  key: ValueKey(item),
+                  // 为每个列表项提供一个唯一的 key
                   item: item,
                   value: item.checked,
                   onChanged: (bool? value) {
@@ -172,6 +193,53 @@ class _MyAppState extends State<MyApp> {
                         _saveItems();
                       }
                     });
+                  },
+                  confirmDismiss: (DismissDirection direction) async {
+                    if (direction == DismissDirection.endToStart) {
+                      // 用户从右向左滑动列表项，触发编辑操作
+                      await showDialog<bool>(
+                        context: context,
+                        builder: (BuildContext context) {
+                          // 创建一个TextEditingController对象并将其传递给文本输入框
+                          final TextEditingController controller = TextEditingController(text: _items[index].text);
+                          // 弹出编辑弹窗
+                          return AlertDialog(
+                            title: const Text('编辑'),
+                            content: TextFormField(
+                              controller: controller,
+                            ),
+                            actions: <Widget>[
+                              TextButton(
+                                child: const Text('取消'),
+                                onPressed: () => Navigator.of(context).pop(false),
+                              ),
+                              TextButton(
+                                child: const Text('保存'),
+                                onPressed: () {
+                                  // 保存编辑的内容
+                                  setState(() {
+                                    item.text = controller.text;
+                                  });
+                                  Navigator.of(context).pop(true);
+                                },
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      return false;
+                    } else if (direction == DismissDirection.startToEnd) {
+                      // 删除操作
+                      setState(() {
+                        if(!item.checked) {
+                          _uncheckedCount--;
+                        }
+                        _items.removeAt(index);
+                      });
+                      return true;
+                    } else {
+                      return false;
+                    }
                   },
                 );
               },
