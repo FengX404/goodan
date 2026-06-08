@@ -10,6 +10,16 @@
 .svn/
 migrate_working_dir/
 
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+
 # IntelliJ related
 *.iml
 *.ipr
@@ -42,3 +52,43 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# VS Code
+.vscode/
+
+# Test coverage
+coverage/
+
+# Environment variables (may contain secrets)
+.env
+.env.*
+!.env.example
+
+# Android signing (keep secrets out of repo)
+*.jks
+*.keystore
+key.properties
+
+# iOS Pods (CocoaPods)
+ios/Pods/
+ios/Podfile.lock
+
+# Build artifacts
+*.apk
+*.aab
+*.ipa
+*.dSYM.zip
+
+# Flutter Version Management
+.fvm/
+
+# Firebase (if used, may contain secrets)
+google-services.json
+GoogleService-Info.plist
+
+# Fastlane
+ios/fastlane/report.xml
+android/fastlane/report.xml
+
+
+.trae/

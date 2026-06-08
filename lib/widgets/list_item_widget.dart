@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:jian_qing_dan/models/list_item.dart';
-import 'package:jian_qing_dan/themes.dart';
+import 'package:goodan/models/list_item.dart';
+import 'package:goodan/themes.dart';
 
 class ListItemWidget extends StatelessWidget {
   final ListItem item;

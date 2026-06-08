@@ -1,13 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:jian_qing_dan/models/list_item.dart';
-import 'package:jian_qing_dan/widgets/list_item_widget.dart';
-import 'package:jian_qing_dan/routes/pop_route.dart';
-import 'package:jian_qing_dan/widgets/input_bottom_widget.dart';
+import 'package:goodan/models/list_item.dart';
+import 'package:goodan/widgets/list_item_widget.dart';
+import 'package:goodan/routes/pop_route.dart';
+import 'package:goodan/widgets/input_bottom_widget.dart';
 import "package:shared_preferences/shared_preferences.dart";
 import 'themes.dart';
+import 'constants/default_items.dart';
 
 void main() => runApp(MaterialApp(
       theme: lightTheme,
@@ -18,14 +19,15 @@ class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
-  _MyAppState createState() => _MyAppState();
+  State<MyApp> createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  // bool _isDarkMode = false;
   List<ListItem> _items = [];
   int _uncheckedCount = 0;
   bool _isFloatButtonVisible = true;
+  Timer? _saveTimer;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -34,61 +36,60 @@ class _MyAppState extends State<MyApp> {
   }
 
   void _loadItems() async {
-    final prefs = await SharedPreferences.getInstance();
-    final itemsJson = prefs.getString('items');
-    if (itemsJson != null) {
-      final itemsMap = json.decode(itemsJson);
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final itemsJson = prefs.getString('items');
+      if (itemsJson != null) {
+        final itemsMap = json.decode(itemsJson);
+        setState(() {
+          _items = List<ListItem>.from(
+            itemsMap.map((item) => ListItem.fromJson(item)),
+          );
+          _uncheckedCount = _items
+              .where((element) => !element.checked)
+              .fold(0, (sum, element) => sum + 1);
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _items = getDefaultItems();
+          _uncheckedCount = _items.length;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      // 如果加载失败,使用默认数据
       setState(() {
-        _items = List<ListItem>.from(
-          itemsMap.map((item) => ListItem.fromJson(item)),
-        );
-        _uncheckedCount = _items
-            .where((element) => !element.checked)
-            .fold(0, (sum, element) => sum + 1);
-      });
-    } else {
-      setState(() {
-        _items = [
-          ListItem('身份证', false, 1),
-          ListItem('手机充电器', false, 2),
-          ListItem('充电宝', false, 3),
-          ListItem('相机(含充电器、电池、滤镜)', false, 4),
-          ListItem('蓝牙耳机', false, 5),
-          ListItem('剃须刀', false,  6),
-          ListItem('肥皂', false, 7),
-          ListItem('香皂', false, 8),
-          ListItem('牙膏', false, 9),
-          ListItem('牙刷', false, 10),
-          ListItem('当季换洗衣物', false, 11),
-          ListItem('睡衣', false, 12),
-          ListItem('袜子', false, 13),
-          ListItem('水杯', false, 14),
-          ListItem('消毒湿巾', false, 15),
-          ListItem('手帕纸', false, 16),
-          ListItem('雨伞', false, 17),
-          ListItem('过敏药', false, 18),
-          ListItem('野餐垫', false, 19),
-          ListItem('遮阳帽', false, 20),
-          ListItem('凉鞋/拖鞋', false, 21),
-          ListItem('衣架', false, 22),
-          ListItem('防晒衣', false, 23),
-          ListItem('牙线', false, 24),
-          ListItem('零食', false, 25),
-          ListItem('手电筒', false, 26),
-          ListItem('自拍杆', false, 27),
-          ListItem('稳定器', false, 28),
-          ListItem('吹风机', false, 29),
-          ListItem('保鲜袋', false, 30),
-        ];
+        _items = getErrorFallbackItems();
         _uncheckedCount = _items.length;
+        _isLoading = false;
       });
     }
   }
 
-  void _saveItems() async {
-    final prefs = await SharedPreferences.getInstance();
-    final itemsJson = json.encode(_items.map((item) => item.toJson()).toList());
-    await prefs.setString('items', itemsJson);
+  @override
+  void dispose() {
+    _saveTimer?.cancel();
+    super.dispose();
+  }
+
+  void _saveItems() {
+    // 取消之前的保存操作
+    _saveTimer?.cancel();
+    // 延迟500ms后保存,避免频繁IO操作
+    _saveTimer = Timer(const Duration(milliseconds: 500), () async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final itemsJson = json.encode(_items.map((item) => item.toJson()).toList());
+        await prefs.setString('items', itemsJson);
+      } catch (e) {
+        // 保存失败时,用户可以继续使用,但数据可能无法持久化
+        // 在实际应用中,可以显示错误提示
+      }
+    });
   }
 
   void reset() {
@@ -101,8 +102,6 @@ class _MyAppState extends State<MyApp> {
       _saveItems();
     });
   }
-
-  void sort() {}
 
   @override
   Widget build(BuildContext context) {
@@ -127,41 +126,14 @@ class _MyAppState extends State<MyApp> {
             ),
           ],
         ),
-        // drawer: Drawer(
-        //   child: ListView(
-        //     padding: EdgeInsets.zero,
-        //     children: <Widget>[
-        //       const DrawerHeader(
-        //         decoration: BoxDecoration(
-        //           color: bambooGreen,
-        //         ),
-        //         child: Align(
-        //           alignment: Alignment.centerLeft,
-        //           child: Text(
-        //             '简清单',
-        //             style: TextStyle(
-        //                 fontFamily: 'Pacific',
-        //                 fontSize: 36.0,
-        //                 color: Colors.white),
-        //           ),
-        //         ),
-        //       ),
-        //       ListTile(
-        //         title: const Text('公众号：简喵科技'),
-        //         onTap: () {
-        //           // 将文本复制到剪贴板中
-        //           Clipboard.setData(const ClipboardData(text: '简喵科技'));
-        //
-        //
-        //         },
-        //       )
-        //     ],
-        //   ),
-        // ),
-        body: Padding(
-            padding:
-                EdgeInsets.only(right: MediaQuery.of(context).size.width * 0),
-            child: ReorderableListView.builder(
+        body: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(),
+              )
+            : Padding(
+                padding:
+                    EdgeInsets.only(right: MediaQuery.of(context).size.width * 0),
+                child: ReorderableListView.builder(
               itemCount: _items.length,
               itemBuilder: (BuildContext context, int index) {
                 ListItem item = _items[index];
@@ -239,14 +211,37 @@ class _MyAppState extends State<MyApp> {
                       );
                       return false;
                     } else if (direction == DismissDirection.startToEnd) {
-                      // 删除操作
-                      setState(() {
-                        if(!item.checked) {
-                          _uncheckedCount--;
-                        }
-                        _items.removeAt(index);
-                      });
-                      return true;
+                      // 删除操作 - 添加确认对话框
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertDialog(
+                            title: const Text('确认删除'),
+                            content: const Text('确定要删除这个清单项吗?'),
+                            actions: <Widget>[
+                              TextButton(
+                                child: const Text('取消'),
+                                onPressed: () => Navigator.of(context).pop(false),
+                              ),
+                              TextButton(
+                                child: const Text('删除'),
+                                onPressed: () => Navigator.of(context).pop(true),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                      if (confirm == true) {
+                        setState(() {
+                          if(!item.checked) {
+                            _uncheckedCount--;
+                          }
+                          _items.removeAt(index);
+                          _saveItems();
+                        });
+                        return true;
+                      }
+                      return false;
                     } else {
                       return false;
                     }
@@ -303,9 +298,6 @@ class _MyAppState extends State<MyApp> {
                     });
               }),
         )
-        // backgroundColor: _isDarkMode
-        //     ? _darkTheme.scaffoldBackgroundColor
-        //     : _lightTheme.scaffoldBackgroundColor,
         );
   }
 }

@@ -36,7 +36,6 @@ class InputBottomWidget extends StatelessWidget {
                   keyboardType: TextInputType.multiline,
                   onEditingComplete: () {
                     //点击发送调用
-                    print('onEditingComplete');
                     onEditingCompleteText(controller.text);
                     Navigator.pop(context);
                   },
